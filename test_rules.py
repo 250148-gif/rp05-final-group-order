@@ -20,6 +20,7 @@ LIMIT_CASES = [
 SPECIAL_CASES = [
     (150, "ready"),  # example: total well above the minimum
     (99, "on_hold"),  # TC3
+    (100, "ready"),  # TC4
 ]
 
 
