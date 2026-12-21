@@ -1,5 +1,7 @@
 """Rules for a group order from an online store."""
 
+from decimal import Decimal, ROUND_HALF_UP
+
 MIN_PEOPLE = 2
 MAX_PEOPLE = 6
 MIN_ORDER_SAR = 100
@@ -16,8 +18,18 @@ def can_create(people: int, total_sar: int) -> bool:
 
 
 def person_share(items_sar: int, delivery_sar: int, people: int) -> float:
-    """Return what one person pays: her own items plus an equal part of delivery."""
-    return items_sar + delivery_sar / people
+    """Return one person's items plus an equal delivery share, rounded to halalas.
+
+    Raise ``ValueError`` when the member count is not positive or either cost is
+    negative. Standard half-up rounding keeps monetary results at two decimals.
+    """
+    if isinstance(people, bool) or not isinstance(people, int) or people <= 0:
+        raise ValueError("people must be a positive integer")
+    if items_sar < 0 or delivery_sar < 0:
+        raise ValueError("item and delivery amounts cannot be negative")
+
+    share = Decimal(items_sar) + Decimal(delivery_sar) / Decimal(people)
+    return float(share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def order_status(total_sar: int) -> str:

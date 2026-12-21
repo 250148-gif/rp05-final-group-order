@@ -32,6 +32,7 @@ SHARE_CASES = [
     (60, 12, 3, 64.0),
     (75, 15, 2, 82.5),
     (0, 0, 2, 0.0),
+    (1, 1, 8, 1.13),  # half-up rounding to the nearest halala
 ]
 
 
@@ -62,3 +63,19 @@ def test_person_share(
 ) -> None:
     result = person_share(items_sar, delivery_sar, people)
     assert result == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "items_sar, delivery_sar, people",
+    [
+        (10, 5, 0),
+        (10, 5, -1),
+        (-1, 5, 2),
+        (10, -5, 2),
+    ],
+)
+def test_person_share_rejects_invalid_values(
+    items_sar: int, delivery_sar: int, people: int
+) -> None:
+    with pytest.raises(ValueError):
+        person_share(items_sar, delivery_sar, people)
